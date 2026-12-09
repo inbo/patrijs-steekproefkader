@@ -2,13 +2,16 @@ renv::restore()
 library(keyring)
 library(zen4R)
 library(osmextract)
+library(openssl)
 library(git2rdata)
 library(tidyverse)
 
 osm_source <- oe_match("Belgium")
+options(timeout = 1000)
 osm_pbf <- oe_download(
   file_url = osm_source$url,
-  file_size = osm_source$file_size
+  file_size = osm_source$file_size,
+  force_download = TRUE
 )
 
 zenodo <- ZenodoManager$new(token = key_get("zenodo"), logger = "INFO")
@@ -23,7 +26,10 @@ myrec$setPublicationDate(Sys.Date())
 myrec$setVersion(Sys.Date())
 myrec <- zenodo$depositRecord(myrec, publish = TRUE)
 
-read_vc("checksum", dl) |>
+
+dl <- repository()
+target <- file.path("data", "downloads", "checksum")
+read_vc(target, root = dl) |>
   filter(file != "geofabrik_belgium-latest.osm.pbf") |>
   bind_rows(
     data.frame(
@@ -34,4 +40,4 @@ read_vc("checksum", dl) |>
         unclass()
     )
   ) |>
-  write_vc("checksum", root = dl, optimize = FALSE)
+  write_vc(target, root = dl, optimize = FALSE)

@@ -22,5 +22,5 @@ here("data", "open_area") |>
   ) -> myrec
 myrec$setSubjects(c("open ruimte", "patrijs", "OpenStreetMap", "inbo-version"))
 myrec$setPublicationDate(Sys.Date())
-myrec$setVersion("2026.02")
+myrec$setVersion("2027.01")
 myrec <- zenodo$depositRecord(myrec, publish = TRUE)

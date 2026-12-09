@@ -2,6 +2,7 @@ renv::restore()
 library(curl)
 library(here)
 library(keyring)
+library(openssl)
 library(tidyverse)
 library(sf)
 library(zen4R)
@@ -60,7 +61,9 @@ format(timestamp, "%Y-%m-%d %H:%M:%S") |>
   myrec$setVersion()
 myrec <- zenodo$depositRecord(myrec, publish = TRUE)
 
-read_vc("checksum", dl) |>
+dl <- repository()
+checksum <- file.path("data", "downloads", "checksum")
+read_vc(checksum, root = dl) |>
   filter(file != "jacht.gpkg") |>
   bind_rows(
     data.frame(
@@ -71,4 +74,4 @@ read_vc("checksum", dl) |>
         unclass()
     )
   ) |>
-  write_vc("checksum", root = dl, optimize = FALSE)
+  write_vc(checksum, root = dl, optimize = FALSE)
